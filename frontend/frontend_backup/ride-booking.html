@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Ride</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🚕 Book a Ride</h1>
+
+    <input
+    type="text"
+    id="pickup"
+    placeholder="Pickup Location"
+    oninput="updateFare()"
+    >
+
+    <input
+    type="text"
+    id="drop"
+    placeholder="Drop Location"
+    oninput="updateFare()"
+    >
+
+    <input
+        type="number"
+        id="passengers"
+        placeholder="Number of Passengers"
+        value="1"
+        onchange="updateFare()"
+    >
+
+<div class="promo-card">
+
+    <h2>🚕 Ride Summary</h2>
+
+    <p id="routeText">
+    Enter pickup and drop location
+</p>
+
+<p id="distanceText">
+    Distance: --
+</p>
+
+<p id="vehicleText">
+    Vehicle: Bike
+</p>
+
+<p id="fareText">
+    Estimated Fare: ₹50
+</p>
+
+</div>
+
+    <h3>Choose Vehicle</h3>
+
+    <div class="ride-options">
+
+        <div class="vehicle-card"
+             onclick="selectVehicle('Bike',8,this)">
+            <h3>🚲 Bike</h3>
+            <p>₹8 / km</p>
+        </div>
+
+        <div class="vehicle-card"
+             onclick="selectVehicle('Auto',10,this)">
+            <h3>🛺 Auto</h3>
+            <p>₹10 / km</p>
+        </div>
+
+        <div class="vehicle-card"
+             onclick="selectVehicle('Car',12,this)">
+            <h3>🚗 Car</h3>
+            <p>₹12 / km</p>
+        </div>
+
+        <div class="vehicle-card"
+             onclick="selectVehicle('SUV',15,this)">
+            <h3>🚙 SUV</h3>
+            <p>₹15 / km</p>
+        </div>
+
+    </div>
+
+    <input
+        type="hidden"
+        id="vehicle"
+        value="Bike"
+    >
+
+    <h2 id="fareDisplay">
+        Estimated Fare: ₹50
+    </h2>
+
+    <button
+        class="confirm-btn"
+        onclick="bookRide()">
+            Confirm Ride
+    </button>
+
+    <button onclick="goBack()">
+        Back
+    </button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+const user =
+    JSON.parse(localStorage.getItem("user"));
+
+if (!user) {
+    alert("Please login first");
+    window.location.href = "login.html";
+}
+
+let selectedRate = 8;
+
+const distances = {
+
+    "BCET|City Center": 8,
+    "BCET|Durgapur Station": 12,
+    "BCET|Benachity": 6,
+
+    "Durgapur Station|City Center": 4,
+    "Durgapur Station|Benachity": 7,
+
+    "Benachity|City Center": 3,
+
+    "City Center|BCET": 8,
+    "Durgapur Station|BCET": 12,
+    "Benachity|BCET": 6,
+
+    "City Center|Durgapur Station": 4,
+    "Benachity|Durgapur Station": 7,
+
+    "City Center|Benachity": 3
+};
+
+function selectVehicle(vehicle, rate, card) {
+
+    document.getElementById("vehicle").value =
+        vehicle;
+
+    selectedRate = rate;
+
+    document.querySelectorAll(".vehicle-card")
+        .forEach(c =>
+            c.classList.remove("selected-card")
+        );
+
+    card.classList.add("selected-card");
+
+    updateFare();
+}
+
+function updateFare() {
+
+    const pickup =
+        document.getElementById("pickup").value.trim();
+
+    const drop =
+        document.getElementById("drop").value.trim();
+
+    const passengers =
+        Number(
+            document.getElementById("passengers").value
+        ) || 1;
+
+    document.getElementById("routeText").innerText =
+        pickup + " → " + drop;
+
+    let distance = 5;
+
+    const key =
+        pickup + "|" + drop;
+
+    if (distances[key]) {
+        distance = distances[key];
+    }
+
+    document.getElementById("distanceText").innerText =
+        "Distance: " + distance + " km";
+
+    let fare =
+        30 + (distance * selectedRate);
+
+    fare =
+        Math.round(fare * passengers);
+
+    document.getElementById("vehicleText").innerText =
+        "Vehicle: " +
+        document.getElementById("vehicle").value;
+
+    document.getElementById("fareText").innerText =
+        "Estimated Fare: ₹" + fare;
+
+    document.getElementById("fareDisplay").innerText =
+        "Estimated Fare: ₹" + fare;
+}
+
+async function bookRide() {
+
+    const pickup =
+        document.getElementById("pickup").value;
+
+    const drop =
+        document.getElementById("drop").value;
+
+    const passengers =
+        document.getElementById("passengers").value;
+
+    const vehicle =
+        document.getElementById("vehicle").value;
+
+        const fare =
+Number(
+document.getElementById("fareDisplay")
+.innerText
+.replace("Estimated Fare: ₹", "")
+);
+
+
+    const response = await fetch(
+        "http://localhost:5000/api/rides/create",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+            user_id: user.id,
+            pickup_location: pickup,
+            drop_location: drop,
+            passengers,
+            vehicle_type: vehicle,
+            fare
+            })
+
+        }
+    );
+
+    const data =
+    await response.json();
+
+localStorage.setItem(
+    "rideFare",
+    data.fare
+);
+
+window.location.href =
+    "payment.html";
+}
+
+function goBack() {
+    window.location.href =
+        "user-dashboard.html";
+}
+
+updateFare();
+
+</script>
+
+</body>
+</html>

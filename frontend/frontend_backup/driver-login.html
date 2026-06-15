@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Driver Login</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+       body{
+
+    min-height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:
+    linear-gradient(
+        rgba(0,0,0,.45),
+        rgba(0,0,0,.45)
+    ),
+    url("assets/admin-banner.jpg");
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Driver Login</h2>
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Driver Email"
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Password"
+        >
+
+        <button onclick="loginDriver()">
+            Login
+        </button>
+
+        <p>
+            New Driver?
+
+            <a href="driver-register.html">
+                Register Here
+            </a>
+        </p>
+
+        <p id="msg"></p>
+
+    </div>
+
+</div>
+
+<script>
+
+async function loginDriver() {
+
+    const email =
+        document.getElementById("email").value;
+
+    const password =
+        document.getElementById("password").value;
+
+    const response = await fetch(
+        "http://localhost:5000/api/drivers/login",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type":"application/json"
+            },
+            body: JSON.stringify({
+                email,
+                password
+            })
+        }
+    );
+
+    const data = await response.json();
+    console.log(data);
+
+    document.getElementById("msg").innerHTML =
+        data.message;
+
+    if(data.token){
+
+    localStorage.setItem(
+        "driver",
+        JSON.stringify(data.driver)
+    );
+
+    localStorage.setItem(
+        "driverToken",
+        data.token
+    );
+
+    window.location.href =
+        "driver-dashboard.html";
+}
+}
+
+</script>
+
+</body>
+</html>

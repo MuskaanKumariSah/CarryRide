@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Profile</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="topbar">
+    <h2>🚕 CarryRide</h2>
+    </div>
+
+<div class="container">
+
+    <h1>👤 User Profile</h1>
+
+    <div class="card">
+
+        <h3 id="userName">Name</h3>
+        <p id="userEmail">Email</p>
+
+        <hr>
+
+        <p>
+            🚕 Total Rides:
+            <span id="rideCount">0</span>
+        </p>
+
+        <p>
+            📦 Total Luggage:
+            <span id="luggageCount">0</span>
+        </p>
+
+    </div>
+
+    <button onclick="goBack()">
+        Back to Dashboard
+    </button>
+
+</div>
+
+<script>
+
+const user =
+    JSON.parse(localStorage.getItem("user"));
+
+if (!user) {
+
+    alert("Please login first");
+
+    window.location.href =
+        "login.html";
+}
+
+document.getElementById("userName")
+    .innerText = user.name;
+
+document.getElementById("userEmail")
+    .innerText = user.email;
+
+async function loadStats() {
+
+    try {
+
+        const rideResponse =
+            await fetch(
+                `http://localhost:5000/api/users/rides/${user.id}`
+            );
+
+        const rides =
+            await rideResponse.json();
+
+        document.getElementById(
+            "rideCount"
+        ).innerText =
+            rides.length;
+
+        const luggageResponse =
+            await fetch(
+                `http://localhost:5000/api/users/luggage/${user.id}`
+            );
+
+        const luggage =
+            await luggageResponse.json();
+
+        document.getElementById(
+            "luggageCount"
+        ).innerText =
+            luggage.length;
+
+    } catch(error) {
+
+        console.log(error);
+    }
+}
+
+function goBack() {
+
+    window.location.href =
+        "user-dashboard.html";
+}
+
+loadStats();
+
+</script>
+
+</body>
+</html>

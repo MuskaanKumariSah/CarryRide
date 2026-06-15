@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>User Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="container"> 
+    <div class="topbar">
+    <h2>🚕 CarryRide</h2>
+</div>
+
+    <div class="welcome-card">
+    <div>
+        <h2 id="welcomeUser"></h2>
+        <p>Where to today?</p>
+    </div>
+</div>
+
+<div class="hero">
+
+    <div class="hero-text">
+        <h1>🚕 CarryRide</h1>
+        <p>
+            Book rides, transport luggage and
+            track deliveries in real time.
+        </p>
+    </div>
+
+</div>
+
+    <div class="search-box">
+        <input
+            type="text"
+            placeholder="Enter pickup location"
+        >
+    </div>
+
+    <div class="service-grid">
+
+        <div
+            class="service-card"
+            onclick="window.location.href='ride-booking.html'"
+        >
+            <h3>🚕 Ride</h3>
+            <p>Book a ride</p>
+        </div>
+
+        <div
+            class="service-card"
+            onclick="window.location.href='luggage-booking.html'"
+        >
+            <h3>📦 Luggage</h3>
+            <p>Send luggage</p>
+        </div>
+
+        <div class="service-card">
+            <h3>🚗📦 Ride + Luggage</h3>
+            <p>Coming Soon</p>
+        </div>
+
+    </div>
+
+    <div class="history-section">
+
+        <div class="history-section">
+
+    <h2>📋 Recent Activity</h2>
+
+    <div id="historyContainer">
+
+        <div class="history-card">
+            <h4>Loading bookings...</h4>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="history-section">
+
+    <h2>🚕 Active Ride Tracking</h2>
+
+    <div id="activeRideContainer">
+
+        <div class="history-card">
+            Loading active ride...
+        </div>
+
+    </div>
+
+
+    <div class="actions">
+        <button onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+</div>
+
+<div class="bottom-nav">
+
+    <div class="nav-item">
+        🏠
+        <span>Home</span>
+    </div>
+
+    <div
+        class="nav-item"
+        onclick="window.location.href='ride-booking.html'"
+    >
+        🚕
+        <span>Rides</span>
+    </div>
+
+    <div
+        class="nav-item"
+        onclick="window.location.href='luggage-booking.html'"
+    >
+        📦
+        <span>Luggage</span>
+    </div>
+
+    <div
+    class="nav-item"
+    onclick="window.location.href='profile.html'"
+>
+    👤
+    <span>Profile</span>
+</div>
+
+</div>
+
+<script>
+
+const user =
+    JSON.parse(localStorage.getItem("user"));
+
+if (!user) {
+
+    alert("Please login first");
+
+    window.location.href =
+        "login.html";
+}
+
+document.getElementById("welcomeUser")
+    .innerText =
+    `👋 Hello, ${user.name}`;
+
+async function loadHistory() {
+
+    try {
+
+        const rideResponse = await fetch(
+            `http://localhost:5000/api/users/rides/${user.id}`
+        );
+
+        const luggageResponse = await fetch(
+            `http://localhost:5000/api/users/luggage/${user.id}`
+        );
+
+        const rides = await rideResponse.json();
+        const luggage = await luggageResponse.json();
+
+        let html = "";
+
+        
+        rides.forEach(ride => {
+            console.log("Ride Fare:", ride.fare);
+
+    let statusColor = "black";
+
+    if (ride.status === "Accepted")
+        statusColor = "orange";
+
+    if (ride.status === "In Transit")
+        statusColor = "blue";
+
+    if (ride.status === "Completed")
+        statusColor = "green";
+
+    html += `
+<div class="history-card">
+
+    <h4>🚕 Ride</h4>
+
+    <p>
+        ${ride.pickup_location}
+        →
+        ${ride.drop_location}
+    </p>
+
+    <p>
+        Vehicle:
+        ${ride.vehicle_type}
+    </p>
+
+    <p style="color:${statusColor};font-weight:bold;">
+        ${ride.status}
+    </p>
+
+   ${
+    ride.status === "Pending"
+    ? `
+    <button
+        onclick="cancelRide(${ride.id})">
+        Cancel Ride
+    </button>
+    `
+    : ""
+}
+
+${
+    ride.status === "Completed"
+    ? `
+   <button onclick="payRide(${ride.fare})">
+    💳 Pay Now
+</button>
+    `
+    : ""
+}
+
+</div>
+`;
+});
+luggage.forEach(item => {
+
+    let statusColor = "black";
+
+    if (item.status === "Accepted")
+        statusColor = "orange";
+
+    if (item.status === "In Transit")
+        statusColor = "blue";
+
+    if (
+        item.status === "Delivered" ||
+        item.status === "Completed"
+    )
+        statusColor = "green";
+
+    html += `
+    <div class="history-card">
+
+        <h4>📦 Luggage</h4>
+
+        <p>
+            ${item.pickup_location}
+            →
+            ${item.drop_location}
+        </p>
+
+        <p>
+            Weight:
+            ${item.weight || "-"} kg
+        </p>
+
+        <p style="color:${statusColor};font-weight:bold;">
+            ${item.status}
+        </p>
+
+    </div>
+    `;
+});
+
+        if (
+            rides.length === 0 &&
+            luggage.length === 0
+        ) {
+
+            html = `
+            <div class="history-card">
+                <h4>No bookings yet</h4>
+            </div>
+            `;
+        }
+
+        document.getElementById(
+            "historyContainer"
+        ).innerHTML = html;
+
+    }
+
+    catch(error) {
+
+        console.log(error);
+
+        document.getElementById(
+            "historyContainer"
+        ).innerHTML = `
+        <div class="history-card">
+            <h4>Unable to load bookings</h4>
+        </div>
+        `;
+    }
+}
+
+async function loadActiveRide() {
+
+    const response =
+        await fetch(
+            `http://localhost:5000/api/rides/user/${user.id}`
+        );
+    console.log("loadActiveRide running");
+
+    const rides =
+        await response.json();
+
+        console.log("RIDES:", rides);
+
+    const activeRide =
+        rides.find(
+            r =>
+                r.status === "Accepted" ||
+                r.status === "In Transit"
+        );
+        console.log("ACTIVE:", activeRide);
+
+    if (!activeRide) {
+
+        document.getElementById(
+            "activeRideContainer"
+        ).innerHTML =
+        `
+        <div class="history-card">
+            No Active Ride
+        </div>
+        `;
+
+        return;
+    }
+
+   if (!activeRide.driver_id) {
+
+    document.getElementById(
+        "activeRideContainer"
+    ).innerHTML = `
+        <div class="history-card">
+            Driver has not been assigned yet.
+        </div>
+    `;
+
+    return;
+}
+
+const driverResponse =
+await fetch(
+`http://localhost:5000/api/drivers/location/${activeRide.driver_id}`
+);
+
+const driver =
+await driverResponse.json();
+
+        console.log("DRIVER:", driver);
+
+    document.getElementById(
+        "activeRideContainer"
+    ).innerHTML =
+    `
+    <div class="history-card">
+
+        <h3>🚕 Current Ride</h3>
+
+        <p>
+            ${activeRide.pickup_location}
+            →
+            ${activeRide.drop_location}
+        </p>
+
+        <p>
+            Status:
+            ${activeRide.status}
+        </p>
+
+        <hr>
+
+        <p>
+            Driver:
+            ${driver.name}
+        </p>
+
+        <p>
+            Vehicle:
+            ${driver.vehicle_type}
+        </p>
+
+        <p>
+            Vehicle Number:
+            ${driver.vehicle_number}
+        </p>
+
+        <p>
+    📍 Live Driver Location
+        </p>
+
+        <iframe
+            width="100%"
+            height="400"
+            frameborder="0"
+            style="border:0;border-radius:10px;"
+            src="https://maps.google.com/maps?q=${driver.latitude},${driver.longitude}&z=15&output=embed">
+        </iframe>
+
+    </div>
+    `;
+}
+
+async function cancelRide(id) {
+
+    const response = await fetch(
+        `http://localhost:5000/api/rides/cancel/${id}`,
+        {
+            method: "PUT"
+        }
+    );
+
+    const data =
+        await response.json();
+
+    alert(data.message);
+
+    loadHistory();
+}
+
+function payNow(rideId){
+
+    localStorage.setItem(
+        "currentRideId",
+        rideId
+    );
+
+    function bookRide() {
+
+    localStorage.setItem(
+        "rideFare",
+        calculatedFare
+    );
+
+    window.location.href = "payment.html";
+}
+}
+
+function payRide(fare){
+
+    localStorage.setItem(
+        "rideFare",
+        fare
+    );
+
+    window.location.href =
+        "payment.html";
+}
+
+function logout() {
+
+    localStorage.clear();
+
+    window.location.href =
+        "login.html";
+}
+
+loadHistory();
+loadActiveRide();
+
+</script>
+
+</body>
+</html>

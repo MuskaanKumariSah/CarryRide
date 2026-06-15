@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Driver Registration</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <div class="topbar">
+    <h2>🚕 CarryRide</h2>
+    </div>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Driver Registration</h2>
+
+        <input
+            type="text"
+            id="name"
+            placeholder="Driver Name"
+        >
+
+        <input
+            type="email"
+            id="email"
+            placeholder="Email"
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Password"
+        >
+
+        <input
+            type="text"
+            id="phone"
+            placeholder="Phone Number"
+        >
+
+        <select id="vehicle_type">
+            <option value="">Select Vehicle</option>
+            <option value="Bike">Bike</option>
+            <option value="Auto">Auto</option>
+            <option value="Car">Car</option>
+            <option value="SUV">SUV</option>
+            <option value="Mini Truck">Mini Truck</option>
+        </select>
+
+        <input
+            type="text"
+            id="vehicle_number"
+            placeholder="Vehicle Number"
+        >
+
+        <button onclick="registerDriver()">
+            Register Driver
+        </button>
+
+        <p id="msg"></p>
+
+        <br>
+
+        <a href="driver-login.html">
+            Already Registered? Login
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+async function registerDriver() {
+
+    const name =
+        document.getElementById("name").value;
+
+    const email =
+        document.getElementById("email").value;
+
+    const password =
+        document.getElementById("password").value;
+
+    const phone =
+        document.getElementById("phone").value;
+
+    const vehicle_type =
+        document.getElementById("vehicle_type").value;
+
+    const vehicle_number =
+        document.getElementById("vehicle_number").value;
+
+    const response = await fetch(
+        "http://localhost:5000/api/drivers/register",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name,
+                email,
+                password,
+                phone,
+                vehicle_type,
+                vehicle_number
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    document.getElementById("msg").innerHTML =
+        data.message;
+
+    if (response.ok) {
+
+        setTimeout(() => {
+
+            window.location.href =
+                "driver-login.html";
+
+        }, 1500);
+    }
+}
+
+</script>
+
+</body>
+</html>

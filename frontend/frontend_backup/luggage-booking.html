@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Luggage</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>📦 Book Luggage</h1>
+
+<input
+    type="text"
+    id="pickup"
+    placeholder="Pickup Location"
+    oninput="updatePrice()"
+>
+
+<input
+    type="text"
+    id="drop"
+    placeholder="Drop Location"
+    oninput="updatePrice()"
+>
+
+<input
+    type="text"
+    id="type"
+    placeholder="Luggage Type"
+    oninput="updatePrice()"
+>
+
+<input
+    type="number"
+    id="weight"
+    placeholder="Weight (kg)"
+    value="1"
+    oninput="updatePrice()"
+>
+
+<div class="promo-card">
+
+    <h2>📦 Luggage Summary</h2>
+
+    <p id="routeText">
+        Enter pickup and drop location
+    </p>
+
+    <p id="weightText">
+        Weight: 1 kg
+    </p>
+
+    <p id="vehicleText">
+        Vehicle: Bike
+    </p>
+
+    <p id="priceText">
+        Estimated Price: ₹55
+    </p>
+
+</div>
+
+<h3>Choose Vehicle</h3>
+
+<div class="ride-options">
+
+    <div
+        class="vehicle-card"
+        onclick="selectVehicle('Bike',5,this)"
+    >
+        <h3>🏍️ Bike</h3>
+        <p>₹5 / kg</p>
+    </div>
+
+    <div
+        class="vehicle-card"
+        onclick="selectVehicle('Auto',8,this)"
+    >
+        <h3>🛺 Auto</h3>
+        <p>₹8 / kg</p>
+    </div>
+
+    <div
+        class="vehicle-card"
+        onclick="selectVehicle('Car',10,this)"
+    >
+        <h3>🚗 Car</h3>
+        <p>₹10 / kg</p>
+    </div>
+
+    <div
+        class="vehicle-card"
+        onclick="selectVehicle('Mini Truck',15,this)"
+    >
+        <h3>🚚 Mini Truck</h3>
+        <p>₹15 / kg</p>
+    </div>
+
+</div>
+
+<input
+    type="hidden"
+    id="vehicle"
+    value="Bike"
+>
+
+<h2 id="priceDisplay">
+    Estimated Price: ₹55
+</h2>
+
+<button
+    class="confirm-btn"
+    onclick="bookLuggage()"
+>
+    Confirm Booking
+</button>
+
+<button onclick="goBack()">
+    Back
+</button>
+
+<div id="result"></div>
+
+</div>
+
+<script>
+
+const user =
+    JSON.parse(localStorage.getItem("user"));
+
+if (!user) {
+    alert("Please login first");
+    window.location.href = "login.html";
+}
+let selectedRate = 5;
+
+function selectVehicle(vehicle, rate, card) {
+
+    document.getElementById("vehicle").value =
+        vehicle;
+
+    selectedRate = rate;
+
+    document.querySelectorAll(".vehicle-card")
+        .forEach(c =>
+            c.classList.remove("selected-card")
+        );
+
+    card.classList.add("selected-card");
+
+    updatePrice();
+}
+
+function updatePrice() {
+
+    const pickup =
+        document.getElementById("pickup").value;
+
+    const drop =
+        document.getElementById("drop").value;
+
+    const weight =
+        Number(
+            document.getElementById("weight").value
+        ) || 1;
+
+    const price =
+        50 + (weight * selectedRate);
+
+    document.getElementById("routeText")
+        .innerText =
+        pickup + " → " + drop;
+
+    document.getElementById("weightText")
+        .innerText =
+        "Weight: " + weight + " kg";
+
+    document.getElementById("vehicleText")
+        .innerText =
+        "Vehicle: " +
+        document.getElementById("vehicle").value;
+
+    document.getElementById("priceText")
+        .innerText =
+        "Estimated Price: ₹" + price;
+
+    document.getElementById("priceDisplay")
+        .innerText =
+        "Estimated Price: ₹" + price;
+}
+
+async function bookLuggage() {
+
+    const pickup_location =
+        document.getElementById("pickup").value;
+
+    const drop_location =
+        document.getElementById("drop").value;
+
+    const luggage_type =
+        document.getElementById("type").value;
+
+    const weight =
+        document.getElementById("weight").value;
+
+    const vehicle_type =
+        document.getElementById("vehicle").value;
+
+    const response = await fetch(
+        "http://localhost:5000/api/luggage/create",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type":
+                "application/json"
+            },
+            body: JSON.stringify({
+                user_id: user.id,
+                pickup_location,
+                drop_location,
+                luggage_type,
+                weight,
+                vehicle_type
+            })
+        }
+    );
+
+    const data =
+        await response.json();
+
+    document.getElementById("result")
+        .innerHTML =
+        `
+        <div class="card">
+            <h3>${data.message}</h3>
+            <p>Price: ₹${data.price}</p>
+        </div>
+        `;
+}
+
+function goBack() {
+    window.location.href =
+        "user-dashboard.html";
+}
+updatePrice();
+
+</script>
+
+</body>
+</html>

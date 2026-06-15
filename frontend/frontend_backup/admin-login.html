@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+       body{
+
+    min-height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:
+    linear-gradient(
+        rgba(0,0,0,.45),
+        rgba(0,0,0,.45)
+    ),
+    url("assets/admin-banner.jpg");
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>Admin Login</h2>
+
+        <input
+            type="text"
+            id="username"
+            placeholder="Username"
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Password"
+        >
+
+        <button onclick="adminLogin()">
+            Login
+        </button>
+
+        <p id="msg"></p>
+
+    </div>
+
+</div>
+
+<script>
+
+async function adminLogin() {
+
+    const username =
+        document.getElementById("username").value;
+
+    const password =
+        document.getElementById("password").value;
+
+    const response = await fetch(
+        "http://localhost:5000/api/auth/admin/login",
+        {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                username,
+                password
+            })
+        }
+    );
+
+    const data = await response.json();
+
+    document.getElementById("msg").innerHTML =
+        data.message;
+
+    if (data.token) {
+
+        localStorage.setItem(
+            "adminToken",
+            data.token
+        );
+
+        localStorage.setItem(
+            "admin",
+            JSON.stringify({
+                username
+            })
+        );
+
+        window.location.href =
+            "admin-dashboard.html";
+    }
+}
+
+</script>
+
+</body>
+</html>

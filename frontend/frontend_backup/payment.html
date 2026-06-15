@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Payment</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+       body{
+
+    min-height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:
+    linear-gradient(
+        rgba(0,0,0,.45),
+        rgba(0,0,0,.45)
+    ),
+    url("assets/admin-banner.jpg");
+
+    background-size:cover;
+    background-position:center;
+    background-repeat:no-repeat;
+}
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+
+        <h2>💳 Payment</h2>
+
+        <div class="promo-card">
+    <h2 id="amount"></h2>
+    <p>Secure Payment Gateway</p>
+</div>
+
+        <!DOCTYPE html>
+
+<html>
+<head>
+    <title>Payment</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="container">
+<div class="card payment-container">
+
+    <h1>💳 Payment</h1>
+
+    <div class="payment-grid">
+
+    <div class="payment-method"
+         onclick="showPayment('UPI')">
+        <h2>📱</h2>
+        <p>UPI</p>
+    </div>
+
+    <div class="payment-method"
+         onclick="showPayment('Card')">
+        <h2>💳</h2>
+        <p>Card</p>
+    </div>
+
+    <div class="payment-method"
+         onclick="showPayment('Cash')">
+        <h2>💵</h2>
+        <p>Cash</p>
+    </div>
+
+</div>
+
+<div id="paymentForm"></div>
+
+    <div id="paymentForm"></div>
+
+</div>
+
+</div>
+
+<script>
+
+function showPayment(method){
+
+    let html = "";
+
+    if(method === "UPI"){
+
+        html = `
+        <div class="payment-card">
+
+            <h2>📱 UPI Payment</h2>
+
+            <input
+                type="text"
+                placeholder="Enter UPI ID"
+            >
+
+            <button onclick="makePayment()">
+                Pay Now
+            </button>
+
+        </div>
+        `;
+    }
+
+    else if(method === "Card"){
+
+        html = `
+        <div class="payment-card">
+
+            <h2>💳 Card Payment</h2>
+
+            <input
+                type="text"
+                placeholder="Card Number"
+            >
+
+            <input
+                type="text"
+                placeholder="MM/YY"
+            >
+
+            <input
+                type="password"
+                placeholder="CVV"
+            >
+
+            <button onclick="makePayment()">
+                Pay Now
+            </button>
+
+        </div>
+        `;
+    }
+
+    else if(method === "Cash"){
+
+        html = `
+        <div class="payment-card">
+
+            <h2>💵 Cash Payment</h2>
+
+            <p>
+                Pay cash directly to the driver after trip completion.
+            </p>
+
+            <button onclick="confirmCash()">
+                Confirm Booking
+            </button>
+
+        </div>
+        `;
+    }
+
+    document.getElementById("paymentForm").innerHTML = html;
+}
+
+function makePayment(){
+
+    alert("Payment Successful ✅");
+
+    window.location.href =
+    "user-dashboard.html";
+}
+
+function confirmCash(){
+
+    alert("Booking Confirmed ✅");
+
+    window.location.href =
+    "user-dashboard.html";
+}
+
+</script>
+
+</body>
+</html>
+
+
+        <br>
+
+        <div id="paymentForm"></div>
+
+    </div>
+
+</div>
+
+<script>
+
+const fare = localStorage.getItem("rideFare") || 0;
+
+document.getElementById("amount").innerText =
+    "Amount: ₹" + fare;
+
+function showPayment(method){
+
+    let html = "";
+
+    if(method === "UPI"){
+
+        html = `
+        <div class="payment-card">
+
+            <h2>📱 UPI Payment</h2>
+
+            <input
+                type="text"
+                placeholder="Enter UPI ID"
+            >
+
+            <button onclick="makePayment()">
+                Pay Now
+            </button>
+
+        </div>
+        `;
+    }
+
+    else if(method === "Card"){
+
+        html = `
+        <div class="payment-card">
+
+            <h2>💳 Card Payment</h2>
+
+            <input
+                type="text"
+                placeholder="Card Number"
+            >
+
+            <input
+                type="text"
+                placeholder="MM/YY"
+            >
+
+            <input
+                type="password"
+                placeholder="CVV"
+            >
+
+            <button onclick="makePayment()">
+                Pay Now
+            </button>
+
+        </div>
+        `;
+    }
+
+    else if(method === "Cash"){
+
+        html = `
+        <div class="payment-card">
+
+            <h2>💵 Cash Payment</h2>
+
+            <p>
+                Pay cash directly to the driver after trip completion.
+            </p>
+
+            <button onclick="confirmCash()">
+                Confirm Booking
+            </button>
+
+        </div>
+        `;
+    }
+
+    document.getElementById("paymentForm").innerHTML = html;
+}
+
+function makePayment(){
+
+    alert("Payment Successful ✅");
+
+    window.location.href =
+    "user-dashboard.html";
+}
+
+function confirmCash(){
+
+    alert("Booking Confirmed ✅");
+
+    window.location.href =
+    "user-dashboard.html";
+}
+
+</script>
+
+</body>
+</html>

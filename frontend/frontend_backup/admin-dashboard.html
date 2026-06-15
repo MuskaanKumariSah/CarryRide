@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    
+
+    <div class="topbar">
+
+    <h2>🚕 CarryRide Admin</h2>
+
+    <button class="logout-btn" onclick="logout()">
+        Logout
+    </button>
+
+</div>
+
+<div class="container">
+
+    <div class="hero">
+    <h1>🚕 CarryRide Management System</h1>
+</div>
+
+<br>
+
+
+    <div class="admin-actions">
+
+    <div class="service-card" onclick="loadStats()">
+        <h3>📊</h3>
+        <p>Statistics</p>
+    </div>
+
+    <div class="service-card" onclick="viewUsers()">
+        <h3>👤</h3>
+        <p>Users</p>
+    </div>
+
+    <div class="service-card" onclick="viewDrivers()">
+        <h3>🚗</h3>
+        <p>Drivers</p>
+    </div>
+
+    <div class="service-card" onclick="viewRides()">
+        <h3>🛣️</h3>
+        <p>Rides</p>
+    </div>
+
+    <div class="service-card" onclick="viewLuggage()">
+        <h3>📦</h3>
+        <p>Luggage</p>
+    </div>
+
+</div>
+
+    <div id="stats"></div>
+
+</div>
+
+<script>
+
+    async function loadStats() {
+
+    const response = await fetch(
+        "http://localhost:5000/api/admin/dashboard"
+    );
+
+    const data = await response.json();
+
+    document.getElementById("stats").innerHTML = `
+        <div class="history-card">
+            <h3>Total Users</h3>
+            <p>${data.totalUsers}</p>
+
+            <h3>Total Drivers</h3>
+            <p>${data.totalDrivers}</p>
+
+            <h3>Total Rides</h3>
+            <p>${data.totalRides}</p>
+
+            <h3>Total Luggage</h3>
+            <p>${data.totalLuggage}</p>
+
+            <h3>Revenue</h3>
+            <p>₹${data.totalRevenue}</p>
+        </div>
+    `;
+}
+
+async function viewUsers() {
+
+    const response = await fetch(
+        "http://localhost:5000/api/admin/users"
+    );
+
+    const users = await response.json();
+
+    let html = "<div class='card'><h2>Users</h2>";
+
+   users.forEach(user => {
+
+    html += `
+    <div class="history-card">
+
+        <h3>👤 ${user.name}</h3>
+
+        <p>Email: ${user.email}</p>
+
+        <p>User ID: ${user.id}</p>
+
+    </div>
+    `;
+});
+
+    html += "</div>";
+
+    document.getElementById("stats")
+        .innerHTML = html;
+}
+
+async function viewDrivers() {
+
+    const response = await fetch(
+        "http://localhost:5000/api/admin/drivers"
+    );
+
+    const drivers = await response.json();
+
+    let html = "<div class='card'><h2>Drivers</h2>";
+
+    drivers.forEach(driver => {
+
+    html += `
+    <div class="history-card">
+
+        <h3>🚗 ${driver.name}</h3>
+
+        <p>Vehicle: ${driver.vehicle_type}</p>
+
+        <p>Status: ${driver.status}</p>
+
+        <p>Driver ID: ${driver.id}</p>
+
+    </div>
+    `;
+});
+    html += "</div>";
+
+    document.getElementById("stats")
+        .innerHTML = html;
+}
+
+function logout() {
+
+    localStorage.clear();
+
+    window.location.href =
+        "login.html";
+}
+
+async function viewRides() {
+
+    const response = await fetch(
+        "http://localhost:5000/api/admin/rides"
+    );
+
+    const rides = await response.json();
+
+    let html =
+        "<div class='card'><h2>All Rides</h2>";
+
+    rides.forEach(ride => {
+
+    html += `
+    <div class="history-card">
+
+        <h3>🛣️ Ride #${ride.id}</h3>
+
+        <p>${ride.pickup_location} → ${ride.drop_location}</p>
+
+        <p>Fare: ₹${ride.fare}</p>
+
+        <p>Status: ${ride.status}</p>
+
+    </div>
+    `;
+});
+
+    html += "</div>";
+
+    document.getElementById("stats")
+        .innerHTML = html;
+}
+
+async function viewLuggage() {
+
+    const response = await fetch(
+        "http://localhost:5000/api/admin/luggage"
+    );
+
+    const luggage =
+        await response.json();
+
+    let html =
+        "<div class='card'><h2>All Luggage</h2>";
+
+    luggage.forEach(item => {
+
+    html += `
+    <div class="history-card">
+
+        <h3>📦 Booking #${item.id}</h3>
+
+        <p>${item.pickup_location} → ${item.drop_location}</p>
+
+        <p>Price: ₹${item.price}</p>
+
+        <p>Status: ${item.status}</p>
+
+    </div>
+    `;
+});
+
+    html += "</div>";
+
+    document.getElementById("stats")
+        .innerHTML = html;
+}
+loadStats();
+
+</script>
+
+</body>
+</html>

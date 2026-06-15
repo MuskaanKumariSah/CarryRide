@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Driver Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="topbar">
+
+    <h2>🚕 CarryRide Driver</h2>
+
+    <div class="top-actions">
+
+        <button onclick="window.location.href='driver-profile.html'">
+            👤 Profile
+        </button>
+
+        <button onclick="logout()">
+            Logout
+        </button>
+
+    </div>
+
+</div>
+
+<div class="container">
+
+    <div class="welcome-card">
+        <div>
+            <h2 id="driverName">
+                👋 Hello Driver
+            </h2>
+
+            <p>
+                Ready to accept rides and deliveries today?
+            </p>
+        </div>
+    </div>
+
+    <div class="hero driver-hero">
+
+        <div class="hero-text">
+
+            <h1>🚗 Driver Panel</h1>
+
+            <p>
+                Accept rides, manage deliveries,
+                and track earnings.
+            </p>
+
+        </div>
+
+    </div>
+
+      <div class="service-grid">
+
+        <div
+            class="service-card"
+            onclick="viewRides()"
+        >
+            <h3>🚕</h3>
+            <p>Available Rides</p>
+        </div>
+
+        <div
+            class="service-card"
+            onclick="viewLuggage()"
+        >
+            <h3>📦</h3>
+            <p>Luggage Requests</p>
+        </div>
+
+        <div
+            class="service-card"
+            onclick="viewEarnings()"
+        >
+            <h3>💰</h3>
+            <p>Earnings</p>
+        </div>
+    </div>
+
+    <div class="history-section">
+
+        <h2>
+            📋 Driver Activity
+        </h2>
+
+        <!-- Live Location -->
+<div class="history-section">
+
+    <h2>📍 Your Live Location</h2>
+
+    <div class="history-card">
+
+        <iframe
+            id="driverMap"
+            width="100%"
+            height="220"
+            frameborder="0"
+            style="border:0;border-radius:15px;"
+            src="">
+        </iframe>
+
+    </div>
+
+</div>
+
+<!-- Driver Activity -->
+<div class="history-section">
+
+    <div id="result"></div>
+
+</div>
+
+    </div>
+
+</div>
+<script>
+
+const driver =
+    JSON.parse(localStorage.getItem("driver"));
+
+document.getElementById(
+    "driverName"
+).innerText =
+`👋 Hello, ${driver.name}`;
+
+navigator.geolocation.watchPosition(
+
+    async position => {
+
+        const lat =
+            position.coords.latitude;
+
+        const lng =
+            position.coords.longitude;
+
+            document.getElementById("driverMap").src =
+`https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed`;
+
+        console.log(
+            "Driver Location:",
+            lat,
+            lng
+        );
+
+        await fetch(
+            "http://localhost:5000/api/drivers/location",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                    "application/json"
+                },
+
+                body: JSON.stringify({
+                    driver_id: driver.id,
+                    latitude: lat,
+                    longitude: lng
+                })
+            }
+        );
+
+    },
+
+    error => {
+        console.log(error);
+    },
+
+    {
+        enableHighAccuracy: true
+    }
+
+);
+
+
+    async function viewRides() {
+
+    const response = await fetch(
+        "http://localhost:5000/api/rides/all"
+    );
+
+    const rides = await response.json();
+
+    let html = "";
+
+    rides.forEach(ride => {
+        if (
+    ride.status === "Pending" ||
+    ride.status === null ||
+    ride.status === "Accepted" ||
+    ride.status === "In Transit"
+)
+         {
+
+           
+    html += `
+<div class="history-card">
+
+    <h3>Ride #${ride.id}</h3>
+
+    <p>${ride.pickup_location} → ${ride.drop_location}</p>
+
+<p>
+Status:
+<span class="status-transit">
+${ride.status}
+</span>
+</p>
+
+    ${
+        ride.status === "Pending"
+        ? `<button onclick="acceptRide(${ride.id})">
+             Accept Ride
+           </button>`
+        : ""
+    }
+
+    ${
+        ride.status === "Accepted"
+        ? `<button onclick="startRide(${ride.id})">
+             Start Ride
+           </button>`
+        : ""
+    }
+
+    ${
+        ride.status === "In Transit"
+        ? `<button onclick="completeRide(${ride.id})">
+             Complete Ride
+           </button>`
+        : ""
+    }
+
+</div>
+`;
+        }
+    });
+
+    document.getElementById("result")
+        .innerHTML = html;
+}
+
+async function loadPendingRides() {
+
+    const response = await fetch(
+        "http://localhost:5000/api/rides/pending"
+    );
+
+    const rides = await response.json();
+
+    let html = "";
+
+    rides.forEach(ride => {
+
+        html += `
+<div class="history-card">
+
+            <h3>Ride #${ride.id}</h3>
+
+            <p>
+                ${ride.pickup_location}
+                →
+                ${ride.drop_location}
+            </p>
+
+            <p>
+                Vehicle:
+                ${ride.vehicle_type}
+            </p>
+
+            <p>
+                Fare:
+                ₹${ride.fare}
+            </p>
+
+            <button
+                onclick="acceptRide(${ride.id})">
+                Accept Ride
+            </button>
+
+        </div>
+        `;
+    });
+
+    document.getElementById(
+        "ridesContainer"
+    ).innerHTML = html;
+}
+
+async function acceptRide(rideId) {
+
+    const response = await fetch(
+        `http://localhost:5000/api/rides/accept/${rideId}`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type":
+                "application/json"
+            },
+            body: JSON.stringify({
+                driver_id: driver.id
+            })
+        }
+    );
+
+    const data =
+        await response.json();
+
+    alert(data.message);
+
+    loadPendingRides();
+}
+
+async function startRide(rideId) {
+
+    const response = await fetch(
+        `http://localhost:5000/api/rides/transit/${rideId}`,
+        {
+            method: "PUT"
+        }
+    );
+
+    const data = await response.json();
+
+    alert(data.message);
+
+    viewRides();
+}
+
+async function completeRide(rideId) {
+
+    const response = await fetch(
+        `http://localhost:5000/api/rides/complete/${rideId}`,
+        {
+            method: "PUT"
+        }
+    );
+
+    const data = await response.json();
+
+    alert(data.message);
+
+    viewRides();
+}
+
+async function viewLuggage() {
+
+    const response = await fetch(
+        "http://localhost:5000/api/luggage/all"
+    );
+
+    const bookings =
+        await response.json();
+
+    let html = "";
+
+    bookings.forEach(booking => {
+
+        if (
+            booking.status === null ||
+            booking.status === "Pending" ||
+            booking.status === "Accepted" ||
+            booking.status === "Picked Up" ||
+            booking.status === "In Transit"
+        ) {
+
+let actionButton = "";
+
+if (
+    booking.status === "Pending" ||
+    booking.status === null
+){
+    actionButton =
+    `<button onclick="acceptLuggage(${booking.id})">
+        Accept
+    </button>`;
+}
+else if (
+    booking.status === "Accepted"
+){
+    actionButton =
+    `<button onclick="pickupLuggage(${booking.id})">
+        Pick Up
+    </button>`;
+}
+else if (
+    booking.status === "Picked Up"
+){
+    actionButton =
+    `<button onclick="transitLuggage(${booking.id})">
+        Transit
+    </button>`;
+}
+else if (
+    booking.status === "In Transit"
+){
+    actionButton =
+    `<button onclick="deliverLuggage(${booking.id})">
+        Deliver
+    </button>`;
+}
+
+            html += `
+<div class="history-card">
+
+<h3>
+Luggage #${booking.id}
+</h3>
+
+<p>
+${booking.pickup_location}
+→
+${booking.drop_location}
+</p>
+
+<div class="card-info">
+
+    <div>
+        <span>Type</span>
+        <strong>${booking.luggage_type}</strong>
+    </div>
+
+    <div>
+        <span>Weight</span>
+        <strong>${booking.weight} kg</strong>
+    </div>
+
+    <div>
+        <span>Price</span>
+        <strong>₹${booking.price}</strong>
+    </div>
+
+</div>
+
+<div class="card-actions">
+    ${actionButton}
+</div>
+
+
+
+</div>
+`;
+        }
+    });
+
+    document.getElementById("result")
+        .innerHTML = html;
+}
+async function acceptLuggage(id) {
+
+    const driver =
+        JSON.parse(
+            localStorage.getItem("driver")
+        );
+
+    const response = await fetch(
+        `http://localhost:5000/api/luggage/accept/${id}`,
+        {
+            method: "PUT",
+            headers: {
+                "Content-Type":
+                "application/json"
+            },
+            body: JSON.stringify({
+                driver_id: driver.id
+            })
+        }
+    );
+
+    const data =
+        await response.json();
+
+    alert(data.message);
+
+    viewLuggage();
+}
+
+async function pickupLuggage(id) {
+
+    const response = await fetch(
+        `http://localhost:5000/api/luggage/pickup/${id}`,
+        {
+            method: "PUT"
+        }
+    );
+
+    const data =
+        await response.json();
+
+    alert(data.message);
+
+    viewLuggage();
+}
+
+async function transitLuggage(id) {
+
+    const response = await fetch(
+        `http://localhost:5000/api/luggage/transit/${id}`,
+        {
+            method: "PUT"
+        }
+    );
+
+    const data =
+        await response.json();
+
+    alert(data.message);
+
+    viewLuggage();
+}
+
+async function deliverLuggage(id) {
+
+    const response = await fetch(
+        `http://localhost:5000/api/luggage/deliver/${id}`,
+        {
+            method: "PUT"
+        }
+    );
+
+    const data =
+        await response.json();
+
+    alert(data.message);
+
+    viewLuggage();
+}
+
+async function viewEarnings() {
+
+    const response = await fetch(
+        `http://localhost:5000/api/drivers/earnings/${driver.id}`
+    );
+
+    const data = await response.json();
+
+    console.log(data);
+
+    document.getElementById("result").innerHTML = `
+        <div class="history-card earnings-card">
+            <h2>Total Earnings</h2>
+            <div class="earnings-value">
+                ₹${data.totalEarnings || 0}
+            </div>
+        </div>
+    `;
+}
+
+function logout() {
+
+    localStorage.clear();
+
+    window.location.href =
+    "driver-login.html";
+}
+
+viewRides();
+
+</script>
+
+</body>
+</html>
