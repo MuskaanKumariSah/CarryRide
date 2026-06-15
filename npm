@@ -1,0 +1,2 @@
+      PID    PPID    PGID     WINPID   TTY         UID    STIME COMMAND
+    23928       1   23928      23928  cons0     197609 14:01:42 /usr/bin/ps
